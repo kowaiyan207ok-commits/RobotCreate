@@ -36,6 +36,7 @@ public class RobotDashboard extends JFrame {
     
     private RobotDAO robotDAO;
     private RobotControlCenter controlCenter;
+    private static final int Col_STATUS=4;
 
     public RobotDashboard() {
         robotDAO = new RobotDAO();
@@ -49,7 +50,8 @@ public class RobotDashboard extends JFrame {
 
         // Initialize UI Components
         initUI();
-        robotTable.setAutoCreateRowSorter(true);
+       TableRowSorter<DefaultTableModel>sorter=new TableRowSorter<>(tableModel);
+       robotTable.setRowSorter(sorter);
        robotTable.getTableHeader().setReorderingAllowed(false);
         
         // ဇယားခေါင်းစဉ် (Table Header) ကို ဒီဇိုင်းဆန်းသစ်ခြင်း
@@ -104,17 +106,17 @@ public class RobotDashboard extends JFrame {
         cardTotal.addMouseListener(new MouseAdapter() {
 
 			@Override
-			public void mouseClicked(MouseEvent e) {
+			public void mousePressed(MouseEvent e) {
 				
-				robotTable.setRowSorter(null);
+				filterTableByStatus(null);
 			}
         	
 		});
         cardActive.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) { filterTableByStatus("Active"); }
+            public void mousePressed(MouseEvent e) { filterTableByStatus("Active"); }
         });
         cardCharging.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) { filterTableByStatus("Charging"); }
+            public void mousePressed(MouseEvent e) { filterTableByStatus("Charging"); }
         });
 
         kpiPanel.add(cardTotal);
@@ -277,114 +279,111 @@ public class RobotDashboard extends JFrame {
         add(centerPanel, BorderLayout.CENTER);
         
         // --- EVENT LISTENERS ---
-        robotTable.getSelectionModel().addListSelectionListener(event ->{
-        	     if(!event.getValueIsAdjusting()) {
-        	        	 int selectedRow=robotTable.getSelectedRow();
-        	        	 if(selectedRow>=0) {
-        	        		 int modelRow=robotTable.convertRowIndexToModel(selectedRow);
-        	        		 txtId.setText(tableModel.getValueAt(modelRow, 0)!=null?tableModel.getValueAt(modelRow, 0).toString():"");
-        	        		 txtId.setEditable(false);
-        	        		 txtName.setText(tableModel.getValueAt(modelRow, 1)!=null?tableModel.getValueAt(modelRow, 1).toString():"");
-        	        		 cmbType.setSelectedItem(tableModel.getValueAt(modelRow, 2)!=null?tableModel.getValueAt(modelRow, 2).toString():"");
-        	        		 txtBattery.setText(tableModel.getValueAt(modelRow, 3)!=null?tableModel.getValueAt(modelRow, 3).toString():"");
-        	        		 cmbStatus.setSelectedItem(tableModel.getValueAt(modelRow, 4)!=null?tableModel.getValueAt(modelRow, 4).toString():"");
-        	        		 txtLocation.setText(tableModel.getValueAt(modelRow, 5)!=null?tableModel.getValueAt(modelRow, 5).toString():"");
-        	        		 txtSpecificAttr.setText(tableModel.getValueAt(modelRow, 6)!=null?tableModel.getValueAt(modelRow, 6).toString():"");
-        	        	 }
-        	        }
-        });
+       robotTable.getSelectionModel().addListSelectionListener(event ->{
+    	   if(!event.getValueIsAdjusting()) {
+    		   int selectedRow=robotTable.getSelectedRow();
+    		   if(selectedRow>=0) {
+    			   int modelRow=robotTable.convertRowIndexToModel(selectedRow);
+    			   txtId.setText(tableModel.getValueAt(modelRow, 0)!=null?tableModel.getValueAt(modelRow, 0).toString():"");
+    			   txtId.setEditable(false);
+    			   txtName.setText(tableModel.getValueAt(modelRow, 1)!=null?tableModel.getValueAt(modelRow, 1).toString():"");
+    			   cmbType.setSelectedItem(tableModel.getValueAt(modelRow, 2)!=null?tableModel.getValueAt(modelRow, 2).toString():"");
+    			   txtBattery.setText(tableModel.getValueAt(modelRow, 3)!=null?tableModel.getValueAt(modelRow, 3).toString():"");
+    			   cmbStatus.setSelectedItem(tableModel.getValueAt(modelRow, 4)!=null?tableModel.getValueAt(modelRow, 4).toString():"");
+    			   txtLocation.setText(tableModel.getValueAt(modelRow, 5)!=null?tableModel.getValueAt(modelRow, 5).toString():"");
+    			   txtSpecificAttr.setText(tableModel.getValueAt(modelRow, 6)!=null?tableModel.getValueAt(modelRow, 6).toString():"");
+    		   }
+    	   }
+       });
        
-        // 💡 အောက်ခြေ Status Bar 
-        JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 3));
-        statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(100, 100, 100)));
+       
+    // 💡 အောက်ခြေ Status Bar
+       JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 3));
+       statusBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(100, 100, 100)));
 
-        JPanel ledDot = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2d = (Graphics2D) g.create();
-                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2d.setColor(getBackground());
-                g2d.fillOval(1, 2, 10, 10);
-                g2d.dispose();
-            }
-        };
-        ledDot.setPreferredSize(new Dimension(14, 14));
-        ledDot.setOpaque(false);
+       JPanel ledDot = new JPanel() {
+           @Override
+           protected void paintComponent(Graphics g) {
+               super.paintComponent(g);
+               Graphics2D g2d = (Graphics2D) g.create();
+               g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+               g2d.setColor(getBackground());
+               g2d.fillOval(1, 2, 10, 10);
+               g2d.dispose();
+           }
+       };
+       ledDot.setPreferredSize(new Dimension(14, 14));
+       ledDot.setOpaque(false);
 
-        JLabel lblStatusText = new JLabel();
-        lblStatusText.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+       JLabel lblStatusText = new JLabel();
+       lblStatusText.setFont(new Font("Segoe UI", Font.PLAIN, 11));
 
         // ⏱️ ၃ စက္ကန့်တစ်ကြိမ် Database ကို အလိုအလျောက် စစ်ဆေးမည့် Timer
-        Timer dbCheckTimer = new Timer(3000, e -> {
-            boolean isConnected = false;
-            try (Connection conn = DatabaseConnection.getConnection()) {
-                if (conn != null && !conn.isClosed()) {
-                    isConnected = true;
-                }
-            } catch (SQLException ex) {
-                isConnected = false;
-            }
-
-            if (isConnected) {
-                ledDot.setBackground(new Color(40, 180, 99));
-                lblStatusText.setText("Database Connected  |  System Status: Normal  |  Role: Admin");
-                lblStatusText.setForeground(new Color(40, 180, 99));
-            } else {
-                ledDot.setBackground(new Color(231, 76, 60));
-                lblStatusText.setText("Database Disconnected  |  System Status: Error  |  Role: Admin");
-                lblStatusText.setForeground(new Color(231, 76, 60));
-            }
-            ledDot.repaint();
+        Timer dbCheckTimer=new Timer(3000,e->{
+        	boolean isConnected=false;
+        	try(Connection con=DatabaseConnection.getConnection()){
+        		if(con!=null && !con.isClosed()) {
+        			isConnected=true;
+        		}
+        		
+        	}catch(SQLException ex) {
+        		isConnected=false;
+        	}
+        	if(isConnected) {
+        		ledDot.setBackground(new Color(40,180,99));
+        		lblStatusText.setText("Database Connected | System Status: Normal | Role: Admin");
+        		lblStatusText.setForeground(new Color(40,180,99));
+        	}else {
+        		ledDot.setBackground(new Color(231,76,60));
+        		lblStatusText.setText("Database Disconnected | System Status: Error | Role: Admin");
+        		lblStatusText.setForeground(new Color(231,76,60));
+        	}
+        	ledDot.repaint();
         });
-        
-        dbCheckTimer.start();
-
-        statusBar.add(ledDot);
-        statusBar.add(lblStatusText);
-        add(statusBar, BorderLayout.SOUTH);
+         dbCheckTimer.start();
+         statusBar.add(ledDot);
+         statusBar.add(lblStatusText);
+         add(statusBar,BorderLayout.SOUTH);
       
         // 1. ADD BUTTON ACTION
-        btnAdd.addActionListener(e -> {
-            try {
-                String id = txtId.getText().trim();
-                String name = txtName.getText().trim();
-                String type = cmbType.getSelectedItem().toString();
-                int battery = Integer.parseInt(txtBattery.getText().trim());
-                String status = cmbStatus.getSelectedItem().toString();
-                String location = txtLocation.getText().trim();
-                double specificAttr = Double.parseDouble(txtSpecificAttr.getText().trim());
+         btnAdd.addActionListener(e -> {
+             try {
+                 String id = txtId.getText().trim();
+                 String name = txtName.getText().trim();
+                 String type = cmbType.getSelectedItem().toString();
+                 int battery = Integer.parseInt(txtBattery.getText().trim());
+                 String status = cmbStatus.getSelectedItem().toString();
+                 String location = txtLocation.getText().trim();
+                 double specificAttr = Double.parseDouble(txtSpecificAttr.getText().trim());
 
-                if (id.isEmpty() || name.isEmpty() || location.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "ID, Name, Location cannot be empty!", "Error", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                if (battery < 0 || battery > 100) {
-                    JOptionPane.showMessageDialog(this, "Battery level must be between 0 and 100!", "Invalid Battery", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                if (specificAttr <= 0) {
-                    JOptionPane.showMessageDialog(this, "Specific attribute value must be greater than 0!", "Invalid Value", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
+                 if (id.isEmpty() || name.isEmpty() || location.isEmpty()) {
+                     JOptionPane.showMessageDialog(this, "ID, Name, Location cannot be empty!", "Error", JOptionPane.ERROR_MESSAGE);
+                     return;
+                 }
+                 if (battery < 0 || battery > 100) {
+                     JOptionPane.showMessageDialog(this, "Battery level must be between 0 and 100!", "Invalid Battery", JOptionPane.ERROR_MESSAGE);
+                     return;
+                 }
+                 if (specificAttr <= 0) {
+                     JOptionPane.showMessageDialog(this, "Specific attribute value must be greater than 0!", "Invalid Value", JOptionPane.ERROR_MESSAGE);
+                     return;
+                 }
 
-                boolean dbSuccess = robotDAO.insertRobot(id, name, type, battery, status, location, specificAttr);
-                
-                if (dbSuccess) {
-                    Robot newRobot = createRobotInstance(id, name, type, battery, status, location, specificAttr);
-                    controlCenter.addNewRobot(newRobot);
+                 boolean dbSuccess = robotDAO.insertRobot(id, name, type, battery, status, location, specificAttr);
+                 if (dbSuccess) {
+                     Robot newRobot = createRobotInstance(id, name, type, battery, status, location, specificAttr);
+                     controlCenter.addNewRobot(newRobot);
 
-                    JOptionPane.showMessageDialog(this, "Robot added successfully!");
-                    loadDataToTable();
-                    clearForm();
-                } else {
-                    JOptionPane.showMessageDialog(this, "Failed to add robot to Database (ID might already exist).", "Error", JOptionPane.ERROR_MESSAGE);
-                }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(this, "Please fill in all fields correctly!", "Format Error", JOptionPane.ERROR_MESSAGE);
-            }
-        });
-
+                     JOptionPane.showMessageDialog(this, "Robot added successfully!");
+                     loadDataToTable();
+                     clearForm();
+                 } else {
+                     JOptionPane.showMessageDialog(this, "Failed to add robot to Database (ID might already exist).", "Error", JOptionPane.ERROR_MESSAGE);
+                 }
+             } catch (NumberFormatException ex) {
+                 JOptionPane.showMessageDialog(this, "Please fill in all fields correctly!", "Format Error", JOptionPane.ERROR_MESSAGE);
+             }
+         });
         // 2. UPDATE BUTTON ACTION
         btnUpdate.addActionListener(e -> {
             try {
@@ -480,89 +479,100 @@ public class RobotDashboard extends JFrame {
     }
 
     // KPI Card တည်ဆောက်သည့် ပုံစံခွက်
-    private JPanel createKPICard(String title, JLabel valueLabel,Color bg ) {
-        JPanel card=new JPanel(new BorderLayout(5,2));
-        card.setBackground(bg);
-        card.setBorder(BorderFactory.createEmptyBorder(8,12,8,12));
-        card.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        JLabel lblTitle = new JLabel(title);
-        lblTitle.setForeground(Color.WHITE);
-        lblTitle.setFont(new Font("Segoe UI", Font.BOLD, 11));
-
-        valueLabel.setForeground(Color.WHITE);
-        valueLabel.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        valueLabel.setHorizontalAlignment(JLabel.RIGHT);
-
-        card.add(lblTitle, BorderLayout.WEST);
-        card.add(valueLabel, BorderLayout.EAST);
-        return card;
-    }
+    private JPanel createKPICard(String title,JLabel valueLabel, Color bg) {
+	   JPanel card=new JPanel(new BorderLayout(5,2));
+	   card.setBackground(bg);
+	   card.setBorder(BorderFactory.createEmptyBorder(8,12,8,12));
+	   card.setCursor(new Cursor(Cursor.HAND_CURSOR));
+	   
+	   JLabel lblTitle=new JLabel(title);
+	   lblTitle.setForeground(Color.WHITE);
+	   lblTitle.setFont(new Font("Segoe UI",Font.BOLD,14));
+	   
+	   valueLabel.setForeground(Color.BLACK);
+	   valueLabel.setFont(new Font("Segoe UI",Font.BOLD,20));
+	   valueLabel.setHorizontalAlignment(JLabel.RIGHT);
+	   card.add(lblTitle,BorderLayout.WEST);
+	   card.add(valueLabel,BorderLayout.EAST);
+	   return card;
+	   
+	   
+   }
 
     // Status အလိုက် ဇယားကို စစ်ထုတ်ပေးမည့် Quick Filter
     private void filterTableByStatus(String status) {
-    	    RowFilter<DefaultTableModel,Object> rf=RowFilter.regexFilter(status, 4);
-    	    TableRowSorter<DefaultTableModel>sorter=new TableRowSorter<>(tableModel);
-    	    robotTable.setRowSorter(sorter);
-    	    sorter.setRowFilter(rf);
+    	   TableRowSorter<DefaultTableModel>sorter=
+    			   (TableRowSorter<DefaultTableModel>) robotTable.getRowSorter();
+    	   
+    	 
+    	   if(status==null || status.trim().isEmpty()) {
+    		   
+    		   sorter.setRowFilter(null);
+    	   }else {
+    		   sorter.setRowFilter(RowFilter.regexFilter(status, 4));
+    	   }
     }
 
-    // ဇယားထဲက ဒေတာများကို တွက်ချက်ပြီး KPI ကတ်ပြားများကို အပ်ဒိတ်လုပ်ပေးခြင်း
+ // ဇယားထဲက ဒေတာများကို တွက်ချက်ပြီး KPI ကတ်ပြားများကို အပ်ဒိတ်လုပ်ပေးခြင်း
     private void updateKPICalculations() {
-        int total = tableModel.getRowCount();
-        int activeCount = 0;
-        int chargingCount = 0;
-        int totalBattery = 0;
-
-        for (int i = 0; i < total; i++) {
-            String status = tableModel.getValueAt(i, 4) != null ? tableModel.getValueAt(i, 4).toString() : "";
-            if (status.equalsIgnoreCase("Active")) activeCount++;
-            if (status.equalsIgnoreCase("Charging")) chargingCount++;
-
-            try {
-                int bat = Integer.parseInt(tableModel.getValueAt(i, 3).toString());
-                totalBattery += bat;
-            } catch (Exception ignored) {}
-        }
-
-        int avgBat = total > 0 ? (totalBattery / total) : 0;
-
-        if (lblTotalVal != null) lblTotalVal.setText(String.valueOf(total));
-        if (lblActiveVal != null) lblActiveVal.setText(String.valueOf(activeCount));
-        if (lblChargingVal != null) lblChargingVal.setText(String.valueOf(chargingCount));
-        if (lblBatteryVal != null) lblBatteryVal.setText(avgBat + "%");
+ 	   int totalCount=tableModel.getRowCount();
+ 	   int activeCount=0;
+ 	   int chargingCount=0;
+ 	   int totalBattery=0;
+ 	   for(int i=0;i<totalCount;i++) {
+ 		   String status=tableModel.getValueAt(i,4)!=null?tableModel.getValueAt(i,4).toString():"";
+ 		   if(status.equalsIgnoreCase("Active"))activeCount++;
+ 		   if(status.equalsIgnoreCase("Charging"))chargingCount++;
+ 		  
+ 		 try{
+ 			 int bat=Integer.parseInt(tableModel.getValueAt(i,3)!=null?tableModel.getValueAt(i, 3).toString():"0");
+ 			 totalBattery+=bat;
+ 		 }catch(Exception e) {
+ 			 e.printStackTrace();
+ 		 }
+ 		 
+ 	   }
+ 	   int avgBattery=totalCount>0?(totalBattery/totalCount):0;
+ 	   if(lblTotalVal!=null)
+ 		   lblTotalVal.setText(String.valueOf(totalCount));
+ 	   if(lblActiveVal!=null)
+ 		   lblActiveVal.setText(String.valueOf(activeCount));
+ 	   if(lblChargingVal!=null)
+ 		   lblChargingVal.setText(String.valueOf(chargingCount));
+ 	   if(lblBatteryVal!=null)
+ 		   lblBatteryVal.setText(String.valueOf(avgBattery)+"%");
+ 	  
     }
 
     // CSV ဖိုင်ထုတ်ယူပေးမည့် Method
     private void exportTableToCSV() {
-        JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Save Robot Data as CSV");
-        int userSelection = fileChooser.showSaveDialog(this);
-
-        if (userSelection == JFileChooser.APPROVE_OPTION) {
-            File fileToSave = fileChooser.getSelectedFile();
-            if (!fileToSave.getAbsolutePath().endsWith(".csv")) {
-                fileToSave = new File(fileToSave.getAbsolutePath() + ".csv");
-            }
-
-            try (FileWriter writer = new FileWriter(fileToSave)) {
-                for (int i = 0; i < tableModel.getColumnCount(); i++) {
-                    writer.write(tableModel.getColumnName(i) + (i == tableModel.getColumnCount() - 1 ? "" : ","));
-                }
-                writer.write("\n");
-
-                for (int i = 0; i < tableModel.getRowCount(); i++) {
-                    for (int j = 0; j < tableModel.getColumnCount(); j++) {
-                        Object val = tableModel.getValueAt(i, j);
-                        writer.write((val != null ? val.toString() : "") + (j == tableModel.getColumnCount() - 1 ? "" : ","));
-                    }
-                    writer.write("\n");
-                }
-                JOptionPane.showMessageDialog(this, "Data successfully exported to CSV!", "Success", JOptionPane.INFORMATION_MESSAGE);
-            } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Error exporting to CSV: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
-            }
-        }
+      	JFileChooser fileChooser=new JFileChooser();
+    	    fileChooser.setDialogTitle("Save Robot Data as CSV");
+    	    int userSelection=fileChooser.showSaveDialog(this);
+    	    
+    	    if(userSelection==JFileChooser.APPROVE_OPTION) {
+    	    	  File fileToSave=fileChooser.getSelectedFile();
+    	    	  if(!fileToSave.getAbsolutePath().endsWith(".csv")) {
+    	    		  fileToSave=new File(fileToSave.getAbsolutePath()+".csv");
+    	    	  }
+    	    	  try(FileWriter writer=new FileWriter(fileToSave)){
+    	    		  for(int i=0;i<tableModel.getColumnCount();i++) {
+    	    			  writer.write(tableModel.getColumnName(i)+(i==tableModel.getColumnCount()-1?"":","));
+    	    		  }
+    	    		  writer.write("\n");
+    	    		  
+    	    		  for(int i=0;i<tableModel.getRowCount();i++) {
+    	    			  for(int j=0;j<tableModel.getColumnCount();j++) {
+    	    				  Object val=tableModel.getValueAt(i, j);
+    	    				  writer.write((val!=null?val.toString():"")+(j==tableModel.getColumnCount()-1?"":","));
+    	    			  }
+    	    			   writer.write("\n");
+    	    			 } 
+    	    		 JOptionPane.showMessageDialog(this, "Data successfully exported to CSV!","Success",JOptionPane.INFORMATION_MESSAGE);
+    	    	  }catch(Exception ex) {
+    	    		  JOptionPane.showMessageDialog(this, "Error exporting to CSV: "+ex.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+    	    	  }
+    	    }
     }
 
     private void addFormRow(JPanel panel, GridBagConstraints gbc, int row, String label, JComponent comp) {
@@ -576,43 +586,43 @@ public class RobotDashboard extends JFrame {
         panel.add(comp, gbc);
     }
 
-    private JButton createStyledButton(String text, Color bg) {
-        JButton btn = new JButton(text) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                
-                if (getModel().isPressed()) {
-                    g2.setColor(new Color(
-                        Math.min(255, (int)(bg.getRed() * 1.2)),
-                        Math.min(255, (int)(bg.getGreen() * 1.2)),
-                        Math.min(255, (int)(bg.getBlue() * 1.2))
-                    ));
-                } else {
-                    g2.setColor(bg);
-                }
-                
-                g2.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
-                g2.setColor(bg.darker()); 
-                g2.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 12, 12);
-                
-                g2.dispose();
-                super.paintComponent(g);
-            }
-        };
-        
-        btn.setOpaque(false);
-        btn.setContentAreaFilled(false);
-        btn.setBorderPainted(false);
-        btn.setFocusPainted(false);
-        btn.setForeground(Color.BLACK);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        
-        return btn;
-    }
+    private JButton createStyledButton(String title,Color bg) {
+    	    JButton btn=new JButton(title) {
 
+				@Override
+				protected void paintComponent(Graphics g) {
+					Graphics2D g2=(Graphics2D) g.create();
+					g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+					
+					if(getModel().isPressed()) {
+						g2.setColor(new Color(
+						 Math.min(255,(int)(bg.getRed()*1.2)),
+						 Math.min(255,(int)(bg.getGreen()*1.2)),
+						 Math.min(255,(int)(bg.getBlue()*1.2))
+								));
+						
+					}else {
+						g2.setColor(bg);
+					}
+					g2.fillRoundRect(0, 0, getWidth()-1,getHeight()-1, 12, 12);
+					g2.setColor(bg.darker());
+					g2.drawRoundRect(0, 0,getWidth()-1,getHeight()-1, 12, 12 );
+					g2.dispose();
+					super.paintComponent(g);
+				}
+    	    	
+    	    	
+    	          };
+    	                btn.setOpaque(false);
+    	                btn.setContentAreaFilled(false);
+    	                btn.setBorderPainted(false);
+    	                btn.setFocusPainted(false);
+    	                btn.setForeground(Color.BLACK);
+    	                btn.setFont(new Font("Segoe UI",Font.BOLD,12));
+    	                btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    	                
+    	                return btn;
+    }
     private Robot createRobotInstance(String id, String name, String type, int battery, String status, String location, double attr) {
         if (type.equalsIgnoreCase("Transport AGV")) {
             return new TransportAGV(id, name, battery, status, location, attr);
@@ -696,24 +706,28 @@ public class RobotDashboard extends JFrame {
         cmbStatus.setSelectedIndex(0);
         robotTable.clearSelection();
     }
-
     public static void main(String[] args) {
-        try {
-            UIManager.put("Accent.color", new Color(200, 230, 0));
-            FlatMacLightLaf.setup();
-        } catch(Exception ex) {
-            System.err.println("Failed to initialize LaF");
-        }
+    	try {
+    		UIManager.put("Accent.color", new Color(200,230,0));
+    		FlatMacLightLaf.setup();
+    		
+    	}catch(Exception ex) {
+    		System.err.println("Failed to initialize laF");
+    	}
+    	EventQueue.invokeLater(new Runnable() {
 
-        EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                try {
-                    RobotDashboard frame = new RobotDashboard();
-                    frame.setVisible(true);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        });
+			@Override
+			public void run() {
+				try {
+				RobotDashboard frame=new RobotDashboard();
+				frame.setVisible(true);
+				}catch(Exception e) {
+					e.printStackTrace();
+				}
+			}
+    		
+    	});
     }
+
+  
 }
