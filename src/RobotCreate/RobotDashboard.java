@@ -25,6 +25,8 @@ import javax.swing.table.TableRowSorter;
 import com.formdev.flatlaf.themes.FlatMacLightLaf;
 
 public class RobotDashboard extends JFrame {
+	private JTextField txtSearch;
+	private JComboBox<String> cmbFilterType;
     private JTable robotTable;
     private DefaultTableModel tableModel;
     private JTextField txtId, txtName, txtBattery, txtLocation, txtSpecificAttr;
@@ -214,6 +216,19 @@ public class RobotDashboard extends JFrame {
 
         // --- RIGHT PANEL: TABLE & TASK LOGS ---
         JPanel rightPanel = new JPanel(new BorderLayout(5, 5));
+        txtSearch=new JTextField(15);
+        cmbFilterType=new JComboBox<>(new String[] {
+        		"All Types","Transport AGV","Welding Arm","Inspection Robot","Pick And Place Robot"
+        });
+        txtSearch.putClientProperty("JTextField.placeholderText", "🔍 Search By ID ");
+       
+        
+        txtSearch.putClientProperty("JTextField.showClearButton",true);
+        txtSearch.putClientProperty("JComponent.roundRect", true);
+        JPanel  searchBar=new JPanel(new FlowLayout());
+        searchBar.add(txtSearch);
+        searchBar.add(cmbFilterType);
+        rightPanel.add(searchBar,BorderLayout.NORTH);
         
         // Table for Robots
         String[] columns = {"ID", "Name", "Type", "Battery", "Status", "Location", "Specific Attr"};
@@ -509,7 +524,7 @@ public class RobotDashboard extends JFrame {
     		   
     		   sorter.setRowFilter(null);
     	   }else {
-    		   sorter.setRowFilter(RowFilter.regexFilter(status, 4));
+    		   sorter.setRowFilter(RowFilter.regexFilter(status, Col_STATUS));
     	   }
     }
 
