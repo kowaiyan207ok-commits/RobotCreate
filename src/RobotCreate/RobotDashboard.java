@@ -2,6 +2,9 @@ package RobotCreate;
 
 import java.awt.*;
 
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
 
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
@@ -23,7 +26,7 @@ import javax.swing.table.TableRowSorter;
 
 
 import com.formdev.flatlaf.themes.FlatMacLightLaf;
-
+import javax.swing.event.DocumentListener;
 public class RobotDashboard extends JFrame {
 	private JTextField txtSearch;
 	private JComboBox<String> cmbFilterType;
@@ -52,10 +55,30 @@ public class RobotDashboard extends JFrame {
 
         // Initialize UI Components
         initUI();
+        
        TableRowSorter<DefaultTableModel>sorter=new TableRowSorter<>(tableModel);
        robotTable.setRowSorter(sorter);
        robotTable.getTableHeader().setReorderingAllowed(false);
-        
+       txtSearch.getDocument().addDocumentListener(new DocumentListener() {
+    	    
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				
+				applyFilters();
+			}
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				
+				applyFilters();
+			}
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+				
+				applyFilters();
+			}
+    	});
+
+    	cmbFilterType.addActionListener(e -> applyFilters());
         // ဇယားခေါင်းစဉ် (Table Header) ကို ဒီဇိုင်းဆန်းသစ်ခြင်း
         JTableHeader header=robotTable.getTableHeader();
         header.setDefaultRenderer(new DefaultTableCellRenderer() {
@@ -513,7 +536,63 @@ public class RobotDashboard extends JFrame {
 	   
 	   
    }
-
+    private void applyFilters() {
+    	   tableModel.setRowCount(0);
+    	   String searchText=txtSearch.getText().trim().toLowerCase();
+    	   String searchType=cmbFilterType.getSelectedItem()!=null ? cmbFilterType.getSelectedItem().toString():"All Types";
+    	   
+    	   List<Robot> allRobot=controlCenter.getAllRobot();
+    	   if(allRobot == null) {
+    		   updateKPICalculations();
+    		   return;
+    	   }
+    	   
+    	   for(Robot r:allRobot) {
+    		   if(r == null) continue;
+    		   
+    		   String id=r.getId() != null ? r.getId():"";
+    		   String name=r.getName() != null ? r.getName():"";
+    		   
+    		   double specificAttr=0.0;
+    		   String type="";
+    		   
+    		   if(r instanceof TransportAGV) {
+    			   specificAttr=((TransportAGV) r).getLoadCapacity();
+    			   type="Transport AGV";
+    		   }
+    		   else if(r instanceof WeldingArm) {
+    			   specificAttr=((WeldingArm) r).getMaxTemperature();
+    			   type="Welding Arm";
+    		   }
+    		   else if(r instanceof InspectionRobot) {
+    			   specificAttr=((InspectionRobot) r).getCameraResolution();
+    			   type="Inspection Robot";
+    		   }
+    		   else if(r instanceof PickAndPlaceRobot) {
+    			   specificAttr=((PickAndPlaceRobot) r).getPrecisionLevel();
+    			   type="Pick And Place Robot";
+    		   }
+    		   boolean matchesID=searchText.isEmpty() || id.toLowerCase().startsWith(searchText);
+    		   boolean matchesType="All Types".equals(searchType) || searchType.equalsIgnoreCase(type);
+    		   
+    		   if(matchesID && matchesType) {
+    			   tableModel.addRow(new Object[] {
+    					   id,
+    		    			  name,
+    		    			  type,
+    		    			  r.getBatteryLevel(),
+    		    			  r.getStatus(),
+    		    			  r.getLocation(),
+    		    			  specificAttr	   
+    			   });
+    			  
+    			   
+    			   
+    		   }
+    	   }
+    	  
+    	
+    }
     // Status အလိုက် ဇယားကို စစ်ထုတ်ပေးမည့် Quick Filter
     private void filterTableByStatus(String status) {
     	   TableRowSorter<DefaultTableModel>sorter=

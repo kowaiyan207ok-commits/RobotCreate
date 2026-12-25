@@ -57,6 +57,7 @@ public abstract class Robot {
     public void setLocation(String location) {
 	this.location = location;
    }
+   
 
 
 public abstract String performTask();
